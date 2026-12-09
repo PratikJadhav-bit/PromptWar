@@ -12,6 +12,3 @@ test-results/
 *service-account*.json
 *.pem
 .DS_Store
-
-.vercel
-.env*

@@ -5,7 +5,6 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { roleSchema, sessionSchema, settingsSchema } from '../shared/schemas.js';
-import type { DemoRole } from '../shared/types.js';
 import {
   HttpFault,
   RateLimiter,

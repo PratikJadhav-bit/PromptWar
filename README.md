@@ -106,5 +106,7 @@ npm run smoke:gemini
 
 - In environments without `GEMINI_API_KEY`, `GOOGLE_CLOUD_PROJECT`, or `GOOGLE_MAPS_API_KEY`, RECLAIM AI uses its clearly labeled local/synthetic adapters rather than live GCP APIs.
 - Cloud Run deployment requires an authenticated `gcloud` CLI session and GCP billing-enabled project.
-#   P r o m p t W a r  
- 
+
+## 9. Quality Gates
+
+`npm run check` (tsc), `npm run lint` (typescript-eslint, 0 errors), `npm run test:coverage` (Vitest), `npm run build`, all run in GitHub Actions (`.github/workflows/ci.yml`). Public report cards link the ~500 m bucketed zone to Google Maps via key-free deep links (`src/lib/google.ts`), so exact private coordinates are never exposed.

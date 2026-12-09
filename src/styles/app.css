@@ -281,3 +281,35 @@
     border: 2px solid #161616 !important;
   }
 }
+
+/* ===== Modern polish layer (additive; no colour/contrast changes to text) ===== */
+html { background-image:
+  radial-gradient(60rem 30rem at 85% -10%, rgba(25,71,255,.10), transparent 60%),
+  radial-gradient(50rem 28rem at -10% 10%, rgba(255,214,0,.22), transparent 60%),
+  radial-gradient(40rem 24rem at 50% 110%, rgba(198,255,56,.16), transparent 60%);
+  background-attachment: fixed; }
+::selection { background: var(--rc-yellow); color: var(--rc-black); }
+header { backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+.rc-card { border-radius: 20px; position: relative; }
+.rc-card-interactive::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity var(--rc-med) var(--rc-spring);
+  box-shadow: 0 0 0 2px var(--rc-blue), 0 18px 44px -16px rgba(25,71,255,.45); }
+.rc-card-interactive:hover::after { opacity: 1; }
+.rc-btn { position: relative; overflow: hidden; isolation: isolate; }
+.rc-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%);
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
+  transition: transform 700ms var(--rc-spring); }
+.rc-btn:hover:not(:disabled)::after { transform: translateX(120%); }
+.rc-pill { backdrop-filter: blur(6px); }
+main > *, [role="main"] > * { animation: rc-rise var(--rc-slow) var(--rc-spring) both; }
+main > *:nth-child(2) { animation-delay: 70ms; } main > *:nth-child(3) { animation-delay: 140ms; }
+main > *:nth-child(4) { animation-delay: 210ms; } main > *:nth-child(n+5) { animation-delay: 280ms; }
+@keyframes rc-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rc-skeleton { border-radius: 12px; background: linear-gradient(90deg, #F4EAD2 25%, #FFF8E7 50%, #F4EAD2 75%);
+  background-size: 200% 100%; animation: rc-shimmer 1.4s linear infinite; }
+@keyframes rc-shimmer { to { background-position: -200% 0; } }
+html { scrollbar-width: thin; scrollbar-color: var(--rc-black) transparent; }
+@media (prefers-reduced-motion: reduce) {
+  html { background-attachment: scroll; }
+  main > *, .rc-btn::after { animation: none !important; transition: none !important; }
+}

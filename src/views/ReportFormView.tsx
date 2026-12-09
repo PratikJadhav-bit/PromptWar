@@ -49,7 +49,7 @@ export function ReportFormView({
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [localError, setLocalError] = useState('');
   const [form, setForm] = useState<DraftFields>(() => {
-    let restored: Partial<DraftFields> = {};
+    let restored: Partial<DraftFields>;
     try {
       restored = JSON.parse(sessionStorage.getItem(storageKey) || '{}') as Partial<DraftFields>;
     } catch {

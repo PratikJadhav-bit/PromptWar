@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import type { PublicReport, WorkspaceState } from '@shared/types';
 import { formatShortDate } from '@/lib/api';
-import { Search } from 'lucide-react';
+import { MapPin, Search } from 'lucide-react';
+import { mapsLink } from '@/lib/google';
 
 interface ExploreViewProps {
   state: WorkspaceState;
@@ -254,7 +255,20 @@ export function ExploreView({ state, onInspectMatch, onNavigate }: ExploreViewPr
                     <dl className="mt-3 space-y-1 text-xs">
                       <div className="flex justify-between gap-2">
                         <dt className="font-bold">Approximate Zone:</dt>
-                        <dd className="text-right text-[#524E44]">{report.approximateArea.label}</dd>
+                        <dd className="text-right text-[#524E44]">
+                          {report.approximateArea.label}
+                          {mapsLink(report.approximateArea.gridLat, report.approximateArea.gridLng) && (
+                            <a
+                              href={mapsLink(report.approximateArea.gridLat, report.approximateArea.gridLng) ?? undefined}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ml-2 inline-flex items-center gap-1 font-bold text-[#1947FF] underline"
+                              aria-label={`Open approximate zone for ${report.name} in Google Maps (opens in new tab)`}
+                            >
+                              <MapPin className="h-3 w-3" aria-hidden="true" /> Map
+                            </a>
+                          )}
+                        </dd>
                       </div>
                       <div className="flex justify-between gap-2">
                         <dt className="font-bold">Observed:</dt>

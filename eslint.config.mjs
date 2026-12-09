@@ -1,17 +1,14 @@
 import js from '@eslint/js';
 import globals from 'globals';
-import tseslint from 'typescript';
+import tseslint from 'typescript-eslint';
 
-export default [
-  { ignores: ['dist/**', 'node_modules/**', 'public/**', 'test/**'] },
+export default tseslint.config(
+  { ignores: ['dist/**', 'node_modules/**', 'public/**', 'coverage/**', 'test-results/**'] },
   js.configs.recommended,
+  ...tseslint.configs.recommended,
   {
     files: ['**/*.{ts,tsx,mjs}'],
-    languageOptions: {
-      globals: {
-        ...globals.browser,
-        ...globals.node,
-      },
-    },
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', ignoreRestSiblings: true }] },
   },
-];
+);
