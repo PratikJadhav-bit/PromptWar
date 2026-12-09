@@ -1,4 +1,5 @@
 import express from 'express';
+import os from 'node:os';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -56,11 +57,15 @@ export function createApp(opts: CreateAppOptions = {}) {
     throw new Error('SESSION_SECRET must be set to at least 32 characters in production.');
   }
 
+  const defaultDataDir = process.env.VERCEL
+    ? path.join(os.tmpdir(), '.reclaim-data')
+    : path.join(DEFAULT_ROOT_DIR, '.reclaim-data');
+
   const repo: WorkspaceRepository =
     opts.repo ||
     (useFirestore
       ? new FirestoreStore()
-      : new LocalStore(process.env.DATA_DIR || path.join(DEFAULT_ROOT_DIR, '.reclaim-data')));
+      : new LocalStore(process.env.DATA_DIR || defaultDataDir));
 
   const clientDistDir =
     opts.clientDistDir ||

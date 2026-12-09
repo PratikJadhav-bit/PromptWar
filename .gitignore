@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+.vercel/
 .reclaim-data/
 .env
 .env.*
@@ -11,3 +12,6 @@ test-results/
 *service-account*.json
 *.pem
 .DS_Store
+
+.vercel
+.env*
