@@ -1,0 +1,31 @@
+:root {
+  /* Core Brand Palette */
+  --rc-yellow: #FFD600;
+  --rc-orange: #FF5722;
+  --rc-blue: #1947FF;
+  --rc-lime: #C6FF38;
+  --rc-cream: #FFF8E7;
+  --rc-cream-deep: #F3EAD3;
+  --rc-black: #161616;
+  --rc-white: #FFFFFF;
+  --rc-muted: #4C4940;
+  --rc-line: #C7BFA9;
+
+  /* Typography */
+  --rc-font-display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --rc-font-body: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  --rc-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Spacing & Borders */
+  --rc-border: 2px solid var(--rc-black);
+  --rc-border-thin: 1.5px solid var(--rc-black);
+  --rc-shadow: 4px 4px 0 var(--rc-black);
+  --rc-shadow-lg: 7px 7px 0 var(--rc-black);
+  --rc-shadow-sm: 2px 2px 0 var(--rc-black);
+  --rc-radius: 4px;
+
+  /* Motion */
+  --rc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rc-fast: 150ms;
+  --rc-med: 260ms;
+}

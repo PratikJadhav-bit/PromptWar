@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.git
+.reclaim-data
+.env
+.env.*
+playwright-report
+test-results
+tests
+*.log
+*service-account*.json

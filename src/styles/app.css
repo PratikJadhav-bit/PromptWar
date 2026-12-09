@@ -1,0 +1,205 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html {
+    background-color: var(--rc-cream);
+    color: var(--rc-black);
+    font-family: var(--rc-font-body);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--rc-cream);
+    color: var(--rc-black);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--rc-font-display);
+    letter-spacing: -0.03em;
+    color: var(--rc-black);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--rc-blue);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .rc-mono {
+    font-family: var(--rc-font-mono);
+    letter-spacing: 0.04em;
+  }
+
+  .rc-card {
+    background-color: var(--rc-white);
+    border: var(--rc-border);
+    box-shadow: var(--rc-shadow);
+    border-radius: var(--rc-radius);
+  }
+
+  .rc-card-flat {
+    background-color: var(--rc-white);
+    border: var(--rc-border);
+    border-radius: var(--rc-radius);
+  }
+
+  .rc-paper-grid {
+    background-color: var(--rc-cream);
+    background-image: radial-gradient(#b5ac94 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .rc-evidence-board {
+    background-color: #f4ebd4;
+    background-image:
+      linear-gradient(to right, rgba(22, 22, 22, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22, 22, 22, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
+.rc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1.15rem;
+  font-family: var(--rc-font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  border: var(--rc-border);
+  border-radius: var(--rc-radius);
+  box-shadow: var(--rc-shadow-sm);
+  transition: transform var(--rc-fast) var(--rc-ease), box-shadow var(--rc-fast) var(--rc-ease), background-color var(--rc-fast);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.rc-btn:hover:not(:disabled) {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: var(--rc-shadow);
+}
+
+.rc-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.rc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.rc-btn-primary {
+  background-color: var(--rc-blue);
+  color: var(--rc-white);
+}
+
+.rc-btn-yellow {
+  background-color: var(--rc-yellow);
+  color: var(--rc-black);
+}
+
+.rc-btn-lime {
+  background-color: var(--rc-lime);
+  color: var(--rc-black);
+}
+
+.rc-btn-orange {
+  background-color: var(--rc-orange);
+  color: var(--rc-white);
+}
+
+.rc-btn-paper {
+  background-color: var(--rc-white);
+  color: var(--rc-black);
+}
+
+.rc-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  background-color: var(--rc-white);
+  color: var(--rc-black);
+  border: var(--rc-border);
+  border-radius: var(--rc-radius);
+  font-family: var(--rc-font-body);
+  font-size: 0.96rem;
+}
+
+.rc-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--rc-yellow);
+  color: var(--rc-black);
+  border: var(--rc-border);
+  font-weight: 700;
+}
+
+.rc-skip-link:focus {
+  left: 0.75rem;
+}
+
+@keyframes rc-thread-draw {
+  from {
+    stroke-dashoffset: 220;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.rc-thread-animate {
+  stroke-dasharray: 220;
+  animation: rc-thread-draw 0.65s var(--rc-ease) forwards;
+}
+
+@keyframes rc-stamp-pop {
+  0% {
+    transform: scale(1.25) rotate(-10deg);
+  }
+  70% {
+    transform: scale(0.96) rotate(-5deg);
+  }
+  100% {
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+.rc-stamp {
+  animation: rc-stamp-pop 0.45s var(--rc-ease) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+  .print-only-card {
+    box-shadow: none !important;
+    border: 2px solid #161616 !important;
+  }
+}
