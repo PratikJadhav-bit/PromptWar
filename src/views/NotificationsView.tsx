@@ -52,13 +52,13 @@ export function NotificationsView({
           {state.notifications.map((n) => (
             <li
               key={n.id}
-              className={`rc-card flex flex-wrap items-center justify-between gap-4 p-4 ${
-                n.read ? 'bg-[#FFFFFF]' : 'bg-[#FFF8E7]'
+              className={`rc-card rc-card-interactive flex flex-wrap items-center justify-between gap-4 p-4 ${
+                n.read ? 'bg-[#FFFFFF]' : 'bg-[#FFFDF7] border-[#161616]'
               }`}
             >
               <div className="flex items-start gap-3">
                 <span
-                  className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[#161616] ${
+                  className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#161616] ${
                     n.kind === 'recovery'
                       ? 'bg-[#C6FF38]'
                       : n.kind === 'match'
@@ -72,9 +72,7 @@ export function NotificationsView({
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold">{n.title}</span>
                     {!n.read && (
-                      <span className="border border-[#161616] bg-[#FF5722] px-1.5 py-0.5 text-[10px] font-bold text-[#161616] rc-mono">
-                        NEW
-                      </span>
+                      <span className="rc-pill bg-[#FF5722] text-[#161616]">NEW</span>
                     )}
                   </div>
                   <p className="mt-0.5 text-sm text-[#4C4940]">{n.message}</p>

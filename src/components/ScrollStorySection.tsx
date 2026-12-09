@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, FileSearch, MapPin, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
+import { useRevealRef } from '@/hooks/useScrollEffects';
 
 interface StoryScene {
   step: string;
@@ -9,6 +10,7 @@ interface StoryScene {
   evidenceLine: string;
   score: string;
   color: string;
+  traits: string[];
   icon: React.ReactNode;
 }
 
@@ -18,55 +20,60 @@ const SCENES: StoryScene[] = [
     tag: 'INTAKE',
     title: 'A missing backpack case is opened.',
     summary:
-      'A student files LST-0412 near the Main Library Cafe. Her private clue — a crescent moon pin tucked inside the front sleeve — is encrypted away from public listings.',
+      'A student files LST-0412 near the Main Library Cafe. Her private clue — a crescent moon pin tucked inside the front sleeve — stays sealed away from public listings.',
     evidenceLine: 'CASE LST-0412 · LOST AT 09:00 · LIBRARY COURTYARD',
     score: 'CASE OPENED',
     color: '#FF5722',
-    icon: <FileSearch className="h-5 w-5" aria-hidden="true" />,
+    traits: ['Private Vault Sealed', 'EXIF Stripped'],
+    icon: <FileSearch className="h-4 w-4" aria-hidden="true" />,
   },
   {
     step: 'SCENE 02',
     tag: 'ITEM DNA',
     title: 'Gemini Vision extracts Item DNA.',
     summary:
-      'Instead of keyword guesswork, multimodal vision breaks the backpack into observable traits: waxed navy canvas, striped front pocket, brass snap, and light base scuff.',
+      'Multimodal vision breaks the backpack into observable physical traits: waxed navy canvas, striped front pocket, brass snap, and light base scuff.',
     evidenceLine: 'DNA TRAITS: WAXED CANVAS · NAVY · BRASS SNAP · OUTER SLEEVE',
-    score: 'DNA READY',
+    score: 'DNA EXTRACTED',
     color: '#FFD600',
-    icon: <Sparkles className="h-5 w-5" aria-hidden="true" />,
+    traits: ['Waxed Canvas', 'Navy + Ochre', 'Brass Snap'],
+    icon: <Sparkles className="h-4 w-4" aria-hidden="true" />,
   },
   {
     step: 'SCENE 03',
-    tag: 'CANDIDATE DISCOVERY',
+    tag: 'CANDIDATE SCREENING',
     title: 'A matching found item appears.',
     summary:
-      '35 minutes later, a library visitor logs FND-0891. Candidate screening skips closed items and mismatched categories before running bounded semantic checks.',
+      '35 minutes later, a library visitor logs FND-0891. Candidate screening skips closed reports and category mismatches before running bounded semantic checks.',
     evidenceLine: '2 CANDIDATES SCREENED · 1 STRONG LEAD · 1 DECOY FLAGGED',
     score: '2 LEADS',
     color: '#1947FF',
-    icon: <UserCheck className="h-5 w-5" aria-hidden="true" />,
+    traits: ['FND-0891 Screened', 'Decoy Filtered'],
+    icon: <UserCheck className="h-4 w-4" aria-hidden="true" />,
   },
   {
     step: 'SCENE 04',
     tag: 'DETECTIVE WALL',
     title: 'Location, time, and visual clues align.',
     summary:
-      'The Context and Matching Agents compute a 0.06 km Haversine proximity, +35m chronological alignment, and high visual overlap — scoring 94/100 with 100% evidence coverage.',
+      'Context and Matching agents compute a 0.06 km Haversine proximity, +35m chronological alignment, and high visual overlap — scoring 95/100 with 100% evidence coverage.',
     evidenceLine: 'DISTANCE: 0.06 KM · TIMELINE: +35 MIN · COVERAGE: 100%',
-    score: '94 / 100 MATCH',
+    score: '95 / 100 MATCH',
     color: '#FFD600',
-    icon: <MapPin className="h-5 w-5" aria-hidden="true" />,
+    traits: ['0.06 km Apart', '+35m Timeline', '100% Coverage'],
+    icon: <MapPin className="h-4 w-4" aria-hidden="true" />,
   },
   {
     step: 'SCENE 05',
     tag: 'OWNERSHIP CHECK',
-    title: 'Protected verification questions confirm ownership.',
+    title: 'Protected verification confirms ownership.',
     summary:
-      'The Verification Agent turns protected finder clues into neutral questions without leaking answers. The owner recalls the moon pin and green zipper stitching.',
+      'The Verification Agent turns protected finder clues into neutral questions without leaking answers. The owner recalls the crescent moon pin and green zipper stitching.',
     evidenceLine: 'PROTECTED EVIDENCE REVIEWED · FINDER CONFIRMED',
     score: 'VERIFIED',
     color: '#1947FF',
-    icon: <ShieldCheck className="h-5 w-5" aria-hidden="true" />,
+    traits: ['2 Questions Passed', 'Finder Approved'],
+    icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" />,
   },
   {
     step: 'SCENE 06',
@@ -77,13 +84,15 @@ const SCENES: StoryScene[] = [
     evidenceLine: 'CODE VERIFIED · CASE CLOSED · RECEIPT ISSUED',
     score: 'RECOVERED',
     color: '#C6FF38',
-    icon: <CheckCircle2 className="h-5 w-5" aria-hidden="true" />,
+    traits: ['8-Digit Code OK', 'Case Closed'],
+    icon: <CheckCircle2 className="h-4 w-4" aria-hidden="true" />,
   },
 ];
 
 export function ScrollStorySection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const refs = useRef<Array<HTMLElement | null>>([]);
+  const headerReveal = useRevealRef<HTMLDivElement>();
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
@@ -105,55 +114,89 @@ export function ScrollStorySection() {
   }, []);
 
   const active = SCENES[activeIndex] ?? SCENES[0]!;
+  const progressPct = Math.round(((activeIndex + 1) / SCENES.length) * 100);
 
   return (
     <section
       id="story"
       aria-labelledby="story-heading"
-      className="border-y-2 border-[#161616] bg-[#FFFFFF] py-14 sm:py-20"
+      className="border-y-2 border-[#161616] bg-[#FFFFFF] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <div
+          ref={headerReveal.ref}
+          className={`rc-reveal ${headerReveal.visible ? 'is-visible' : ''} mb-12 flex flex-wrap items-end justify-between gap-4`}
+        >
           <div>
-            <span className="inline-block border-2 border-[#161616] bg-[#FFF8E7] px-2.5 py-1 text-xs font-bold rc-mono">
+            <span className="rc-pill bg-[#FFF8E7] text-[#161616]">
               ILLUSTRATIVE CASE STUDY · SYNTHETIC STORYTELLING (NOT LIVE USER DATA)
             </span>
             <h2 id="story-heading" className="mt-3 text-3xl font-bold sm:text-5xl">
               How a lost backpack finds its way home.
             </h2>
           </div>
-          <p className="max-w-[42ch] text-sm text-[#4C4940]">
-            Scroll through the six investigative stages below, or select any scene directly.
-          </p>
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-bold rc-mono text-[#524E44]">
+              SCENE {String(activeIndex + 1).padStart(2, '0')} / 06
+            </span>
+            <div className="h-2.5 w-32 overflow-hidden rounded-full border border-[#161616] bg-[#FFF8E7]">
+              <div
+                className="h-full bg-[#1947FF] transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          {/* Sticky Evidence Stage on Desktop */}
+          {/* Sticky Animated Investigation Stage */}
           <div className="lg:sticky lg:top-24 lg:col-span-5">
-            <div className="rc-card rc-paper-grid p-5 sm:p-6">
-              <div className="flex items-center justify-between border-b-2 border-[#161616] pb-3">
-                <span className="text-xs font-bold rc-mono">{active.step} // {active.tag}</span>
+            <div className="rc-card-crisp rc-paper-grid p-5 sm:p-6">
+              <div className="flex items-center justify-between border-b border-[#161616]/20 pb-3">
+                <span className="text-xs font-bold rc-mono">
+                  {active.step} // {active.tag}
+                </span>
                 <span
-                  className="border-2 border-[#161616] px-2.5 py-0.5 text-xs font-bold rc-mono"
-                  style={{ backgroundColor: active.color, color: active.color === '#1947FF' ? '#FFFFFF' : '#161616' }}
+                  className="rc-pill"
+                  style={{
+                    backgroundColor: active.color,
+                    color: active.color === '#1947FF' ? '#FFFFFF' : '#161616',
+                  }}
                 >
                   {active.score}
                 </span>
               </div>
 
-              {/* Animated SVG Case File Progression */}
-              <div className="my-5 border-2 border-[#161616] bg-[#FFFFFF] p-4">
-                <svg viewBox="0 0 360 170" className="w-full h-auto" role="img" aria-label={`Illustration for ${active.title}`}>
-                  {/* Evidence Path */}
+              {/* Morphing Animated SVG Stage */}
+              <div className="relative my-5 overflow-hidden rounded-xl border-2 border-[#161616] bg-[#FFFFFF] p-4">
+                {activeIndex === 1 && (
+                  <div
+                    aria-hidden="true"
+                    className="rc-scan-line pointer-events-none absolute inset-x-4 top-2 h-1 rounded-full bg-[#1947FF]"
+                  />
+                )}
+                <svg
+                  viewBox="0 0 360 175"
+                  className="w-full h-auto"
+                  role="img"
+                  aria-label={`Illustration for ${active.title}`}
+                >
+                  {activeIndex === 2 && (
+                    <g opacity="0.25" className="rc-radar-sweep" style={{ transformOrigin: '180px 87px' }}>
+                      <path d="M180 87 L260 40 A88 88 0 0 1 268 87 Z" fill="#1947FF" />
+                    </g>
+                  )}
+
+                  {/* Curved Investigation Trajectory */}
                   <path
-                    d="M36 128 C 110 38, 230 140, 324 52"
+                    d="M40 130 C 115 35, 235 142, 320 52"
                     fill="none"
-                    stroke="#C7BFA9"
+                    stroke="#E5DEC9"
                     strokeWidth="4"
                     strokeDasharray="6 6"
                   />
                   <path
-                    d="M36 128 C 110 38, 230 140, 324 52"
+                    d="M40 130 C 115 35, 235 142, 320 52"
                     fill="none"
                     stroke="#1947FF"
                     strokeWidth="4"
@@ -161,35 +204,63 @@ export function ScrollStorySection() {
                     strokeDashoffset={Math.max(0, 340 - ((activeIndex + 1) / SCENES.length) * 340)}
                     className="transition-all duration-500"
                   />
-                  {/* Origin Pin */}
-                  <circle cx="36" cy="128" r="14" fill="#FF5722" stroke="#161616" strokeWidth="3" />
-                  <text x="36" y="132" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#FFFFFF" fontFamily="monospace">L</text>
+
+                  {/* Lost Marker */}
+                  <circle cx="40" cy="130" r="14" fill="#FF5722" stroke="#161616" strokeWidth="2.8" />
+                  <text x="40" y="134" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#161616" fontFamily="monospace">
+                    L
+                  </text>
 
                   {/* Center Backpack Badge */}
-                  <g transform="translate(145, 50)">
-                    <rect x="0" y="0" width="70" height="70" rx="8" fill={active.color} stroke="#161616" strokeWidth="3" />
-                    <path d="M22 22c0-10 26-10 26 0" fill="none" stroke="#161616" strokeWidth="3.5" />
-                    <rect x="17" y="22" width="36" height="36" rx="5" fill="#FFF8E7" stroke="#161616" strokeWidth="2.8" />
-                    <rect x="22" y="38" width="26" height="14" rx="2" fill="#FFD600" stroke="#161616" strokeWidth="2" />
+                  <g transform="translate(142, 48)">
+                    <rect x="0" y="0" width="76" height="76" rx="16" fill={active.color} stroke="#161616" strokeWidth="3" />
+                    <path d="M25 24c0-10 26-10 26 0" fill="none" stroke="#161616" strokeWidth="3.5" strokeLinecap="round" />
+                    <rect x="20" y="24" width="36" height="38" rx="7" fill="#FFF8E7" stroke="#161616" strokeWidth="2.6" />
+                    <rect x="25" y="42" width="26" height="14" rx="3" fill="#FFD600" stroke="#161616" strokeWidth="2" />
                   </g>
 
-                  {/* Destination Pin */}
-                  <circle cx="324" cy="52" r="14" fill={activeIndex >= 2 ? '#C6FF38' : '#FFFFFF'} stroke="#161616" strokeWidth="3" />
-                  <text x="324" y="56" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#161616" fontFamily="monospace">
+                  {/* Found / Reunited Marker */}
+                  <circle
+                    cx="320"
+                    cy="52"
+                    r="14"
+                    fill={activeIndex >= 2 ? '#C6FF38' : '#FFFFFF'}
+                    stroke="#161616"
+                    strokeWidth="2.8"
+                  />
+                  <text x="320" y="56" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#161616" fontFamily="monospace">
                     {activeIndex === 5 ? '✓' : 'F'}
                   </text>
                 </svg>
+
+                {activeIndex === 5 && (
+                  <div className="rc-stamp absolute right-4 bottom-3 rounded-lg border-2 border-[#161616] bg-[#C6FF38] px-3 py-1 text-xs font-extrabold rc-mono shadow-[2px_2px_0_#161616]">
+                    CASE CLOSED
+                  </div>
+                )}
               </div>
 
               <h3 className="text-xl font-bold">{active.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4C4940]">{active.summary}</p>
-              <div className="mt-4 border-t-2 border-[#161616] pt-3 text-xs font-bold rc-mono text-[#161616]">
+              <p className="mt-2 text-sm leading-relaxed text-[#524E44]">{active.summary}</p>
+
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {active.traits.map((trait) => (
+                  <span
+                    key={trait}
+                    className="rounded-full border border-[#161616] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-bold rc-mono"
+                  >
+                    {trait}
+                  </span>
+                ))}
+              </div>
+
+              <div className="mt-4 border-t border-[#161616]/20 pt-3 text-[11px] font-bold rc-mono text-[#161616]">
                 {active.evidenceLine}
               </div>
             </div>
           </div>
 
-          {/* Scrollable 6 Scene Cards */}
+          {/* Scrollable 6 Scene Timeline Cards */}
           <div className="space-y-4 lg:col-span-7">
             {SCENES.map((scene, idx) => {
               const isCurrent = idx === activeIndex;
@@ -201,16 +272,16 @@ export function ScrollStorySection() {
                   }}
                   data-scene-index={idx}
                   onClick={() => setActiveIndex(idx)}
-                  className={`cursor-pointer border-2 border-[#161616] p-5 transition-all ${
+                  className={`cursor-pointer rounded-2xl border-2 p-5 transition-all duration-300 ${
                     isCurrent
-                      ? 'bg-[#FFF8E7] shadow-[5px_5px_0_#161616]'
-                      : 'bg-[#FFFFFF] hover:bg-[#FFF8E7]/60'
+                      ? 'border-[#161616] bg-[#FFF8E7] shadow-[5px_5px_0_#161616] -translate-y-0.5'
+                      : 'border-[#161616]/20 bg-[#FFFFFF] hover:border-[#161616]/60 hover:bg-[#FFF8E7]/50'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
                       <span
-                        className="flex h-8 w-8 items-center justify-center border-2 border-[#161616]"
+                        className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#161616]"
                         style={{
                           backgroundColor: scene.color,
                           color: scene.color === '#1947FF' ? '#FFFFFF' : '#161616',
@@ -229,13 +300,17 @@ export function ScrollStorySection() {
                         setActiveIndex(idx);
                       }}
                       aria-pressed={isCurrent}
-                      className="border border-[#161616] bg-[#FFFFFF] px-2.5 py-1 text-xs font-bold rc-mono"
+                      className={`rounded-full border px-3 py-1 text-[11px] font-bold rc-mono transition-colors ${
+                        isCurrent
+                          ? 'border-[#161616] bg-[#FFD600] text-[#161616]'
+                          : 'border-[#161616]/30 bg-[#FFFFFF] text-[#524E44]'
+                      }`}
                     >
-                      {isCurrent ? 'ACTIVE SCENE' : 'FOCUS'}
+                      {isCurrent ? 'ACTIVE SCENE' : 'INSPECT'}
                     </button>
                   </div>
                   <h3 className="mt-3 text-lg font-bold sm:text-xl">{scene.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#4C4940]">{scene.summary}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#524E44]">{scene.summary}</p>
                 </article>
               );
             })}

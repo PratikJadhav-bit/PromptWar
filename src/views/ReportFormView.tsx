@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, ImagePlus, Trash2 } from 'lucide-r
 
 interface ReportFormViewProps {
   mode: 'lost' | 'found';
+  initialQuery?: string;
   busy?: boolean;
   onSubmitReport: (payload: Record<string, unknown>) => Promise<boolean>;
 }
@@ -38,7 +39,12 @@ const defaultLocalDate = () => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
 
-export function ReportFormView({ mode, busy, onSubmitReport }: ReportFormViewProps) {
+export function ReportFormView({
+  mode,
+  initialQuery = '',
+  busy,
+  onSubmitReport,
+}: ReportFormViewProps) {
   const storageKey = `reclaim-public-draft-${mode}`;
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [localError, setLocalError] = useState('');
@@ -50,7 +56,7 @@ export function ReportFormView({ mode, busy, onSubmitReport }: ReportFormViewPro
       restored = {};
     }
     return {
-      name: restored.name || '',
+      name: initialQuery || restored.name || '',
       category: restored.category || 'Backpack & Bags',
       description: restored.description || '',
       color: restored.color || '',
@@ -68,7 +74,10 @@ export function ReportFormView({ mode, busy, onSubmitReport }: ReportFormViewPro
   useEffect(() => {
     setStep(1);
     setLocalError('');
-  }, [mode]);
+    if (initialQuery) {
+      setForm((prev) => ({ ...prev, name: initialQuery }));
+    }
+  }, [mode, initialQuery]);
 
   useEffect(() => {
     const { privateEvidence: _p, image: _i, ...publicOnly } = form;
@@ -160,9 +169,9 @@ export function ReportFormView({ mode, busy, onSubmitReport }: ReportFormViewPro
 
   return (
     <div className="space-y-6">
-      <div className="border-b-2 border-[#161616] pb-4">
+      <div className="border-b border-[#161616]/20 pb-4">
         <span
-          className="inline-block border border-[#161616] px-2.5 py-0.5 text-xs font-bold rc-mono"
+          className="rc-pill"
           style={{
             backgroundColor: mode === 'lost' ? '#FF5722' : '#C6FF38',
             color: '#161616',
@@ -173,15 +182,14 @@ export function ReportFormView({ mode, busy, onSubmitReport }: ReportFormViewPro
         <h1 className="mt-2 text-3xl font-bold sm:text-5xl">
           {mode === 'lost' ? 'Open a Lost Item Case' : 'Report a Found Item'}
         </h1>
-        <p className="mt-1.5 max-w-[60ch] text-sm text-[#4C4940]">
+        <p className="mt-1.5 max-w-[60ch] text-sm text-[#524E44]">
           {mode === 'lost'
             ? 'Share public appearance details and keep one distinguishing mark private for verification.'
             : 'Describe the item publicly without giving away the hidden proof only its true owner knows.'}
         </p>
       </div>
 
-      <div className="rc-card grid grid-cols-1 overflow-hidden lg:grid-cols-12">
-        {/* Left Step Sidebar */}
+      <div className="rc-card-crisp grid grid-cols-1 overflow-hidden lg:grid-cols-12">
         <aside className="border-b-2 border-[#161616] bg-[#FFD600] p-6 lg:col-span-4 lg:border-b-0 lg:border-r-2">
           <div className="text-5xl font-bold rc-mono">0{step}</div>
           <ol className="mt-5 space-y-3 text-sm font-bold">
@@ -196,7 +204,7 @@ export function ReportFormView({ mode, busy, onSubmitReport }: ReportFormViewPro
                 <li
                   key={label}
                   aria-current={current ? 'step' : undefined}
-                  className={`flex items-center gap-2.5 border-2 border-[#161616] px-3 py-2 ${
+                  className={`flex items-center gap-2.5 rounded-xl border-2 border-[#161616] px-3.5 py-2.5 transition-all ${
                     current ? 'bg-[#FFFFFF] shadow-[3px_3px_0_#161616]' : 'bg-[#FFF8E7]/70'
                   }`}
                 >
@@ -212,12 +220,11 @@ export function ReportFormView({ mode, busy, onSubmitReport }: ReportFormViewPro
           </p>
         </aside>
 
-        {/* Right Form Panel */}
-        <form onSubmit={handleSubmit} className="p-6 lg:col-span-8 space-y-5" noValidate>
+        <form onSubmit={handleSubmit} className="bg-[#FFFFFF] p-6 lg:col-span-8 space-y-5" noValidate>
           {localError && (
             <div
               role="alert"
-              className="border-2 border-[#161616] bg-[#FF5722] px-4 py-3 text-sm font-bold text-[#161616]"
+              className="rounded-xl border-2 border-[#161616] bg-[#FF5722] px-4 py-3 text-sm font-bold text-[#161616]"
             >
               {localError}
             </div>
@@ -303,15 +310,15 @@ export function ReportFormView({ mode, busy, onSubmitReport }: ReportFormViewPro
                     className="rc-input pt-2 text-xs"
                   />
                 </label>
-                <p className="text-xs text-[#4C4940]">
+                <p className="text-xs text-[#524E44]">
                   Images are automatically resized and stripped of EXIF GPS metadata before saving.
                 </p>
                 {form.image && (
-                  <div className="flex items-center gap-4 border-2 border-[#161616] bg-[#FFF8E7] p-3">
+                  <div className="flex items-center gap-4 rounded-xl border border-[#161616]/25 bg-[#FFF8E7] p-3">
                     <img
                       src={form.image}
                       alt="Selected item upload preview"
-                      className="h-24 w-24 border border-[#161616] bg-[#FFFFFF] object-contain"
+                      className="h-24 w-24 rounded-lg border border-[#161616] bg-[#FFFFFF] object-contain"
                     />
                     <button
                       type="button"
@@ -412,43 +419,41 @@ export function ReportFormView({ mode, busy, onSubmitReport }: ReportFormViewPro
           )}
 
           {step === 3 && (
-            <div className="space-y-4">
-              <div className="border-2 border-[#161616] bg-[#FFF8E7] p-4">
-                <h2 className="text-lg font-bold">Confirm Case Summary</h2>
-                <dl className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-                  <div>
-                    <dt className="text-xs font-bold rc-mono text-[#4C4940]">ITEM NAME</dt>
-                    <dd className="font-bold">{form.name}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-bold rc-mono text-[#4C4940]">CATEGORY</dt>
-                    <dd className="font-bold">{form.category}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-bold rc-mono text-[#4C4940]">APPROXIMATE ZONE</dt>
-                    <dd className="font-bold">{form.location}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-bold rc-mono text-[#4C4940]">TIMESTAMP</dt>
-                    <dd className="font-bold">{form.date.replace('T', ' ')}</dd>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <dt className="text-xs font-bold rc-mono text-[#4C4940]">PUBLIC DESCRIPTION</dt>
-                    <dd>{form.description}</dd>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <dt className="text-xs font-bold rc-mono text-[#B72D00]">PRIVATE EVIDENCE</dt>
-                    <dd className="font-semibold">
-                      Stored separately in protected evidence vault ({form.privateEvidence.length}{' '}
-                      chars). Never exposed on Explore listings.
-                    </dd>
-                  </div>
-                </dl>
-              </div>
+            <div className="rounded-2xl border border-[#161616]/25 bg-[#FFF8E7] p-5">
+              <h2 className="text-lg font-bold">Confirm Case Summary</h2>
+              <dl className="mt-3 grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs font-bold rc-mono text-[#524E44]">ITEM NAME</dt>
+                  <dd className="font-bold">{form.name}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-bold rc-mono text-[#524E44]">CATEGORY</dt>
+                  <dd className="font-bold">{form.category}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-bold rc-mono text-[#524E44]">APPROXIMATE ZONE</dt>
+                  <dd className="font-bold">{form.location}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-bold rc-mono text-[#524E44]">TIMESTAMP</dt>
+                  <dd className="font-bold">{form.date.replace('T', ' ')}</dd>
+                </div>
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-bold rc-mono text-[#524E44]">PUBLIC DESCRIPTION</dt>
+                  <dd>{form.description}</dd>
+                </div>
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-bold rc-mono text-[#B72D00]">PRIVATE EVIDENCE</dt>
+                  <dd className="font-semibold">
+                    Stored separately in protected evidence vault ({form.privateEvidence.length} chars).
+                    Never exposed on Explore listings.
+                  </dd>
+                </div>
+              </dl>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[#161616] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#161616]/15 pt-4">
             {step > 1 ? (
               <button
                 type="button"
@@ -462,11 +467,7 @@ export function ReportFormView({ mode, busy, onSubmitReport }: ReportFormViewPro
               <span />
             )}
 
-            <button
-              type="submit"
-              disabled={busy}
-              className="rc-btn rc-btn-primary"
-            >
+            <button type="submit" disabled={busy} className="rc-btn rc-btn-primary">
               {step < 3 ? (
                 <>
                   Continue

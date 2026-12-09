@@ -97,7 +97,7 @@ export function SettingsView({
             />
           </label>
 
-          <label className="flex items-start gap-3 border-2 border-[#161616] bg-[#FFF8E7] p-3.5 text-sm">
+          <label className="flex items-start gap-3 rounded-xl border border-[#161616]/20 bg-[#FFF8E7] p-3.5 text-sm">
             <input
               type="checkbox"
               checked={notifications}
@@ -106,13 +106,13 @@ export function SettingsView({
             />
             <span>
               <strong>In-app investigation notifications</strong>
-              <span className="block text-xs text-[#4C4940]">
+              <span className="block text-xs text-[#524E44]">
                 Receive alerts when candidate matches, verification claims, or recovery codes update.
               </span>
             </span>
           </label>
 
-          <label className="flex items-start gap-3 border-2 border-[#161616] bg-[#FFF8E7] p-3.5 text-sm">
+          <label className="flex items-start gap-3 rounded-xl border border-[#161616]/20 bg-[#FFF8E7] p-3.5 text-sm">
             <input
               type="checkbox"
               checked={privacyShareCoords}

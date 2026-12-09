@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { WorkspaceState } from '@shared/types';
 import { apiRequest } from '@/lib/api';
+import { useScrollProgress } from '@/hooks/useScrollEffects';
 import { BrandMark } from '@/components/BrandMark';
 import { DetectiveWall } from '@/components/DetectiveWall';
 import { LandingView } from '@/views/LandingView';
@@ -61,9 +62,11 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ kind: 'info' | 'error'; text: string } | null>(null);
   const [selectedMatchId, setSelectedMatchId] = useState('');
+  const [quickSeed, setQuickSeed] = useState('');
   const [handoverReceipt, setHandoverReceipt] = useState<{ claimId: string; code: string } | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mainRef = useRef<HTMLElement | null>(null);
+  const scrollProgress = useScrollProgress();
 
   const navigate = useCallback((target: string) => {
     setMobileMenuOpen(false);
@@ -75,6 +78,14 @@ export function App() {
     }
     window.scrollTo({ top: 0 });
   }, []);
+
+  const handleQuickReport = useCallback(
+    (mode: 'lost' | 'found', initialQuery: string) => {
+      setQuickSeed(initialQuery);
+      navigate(mode);
+    },
+    [navigate]
+  );
 
   useEffect(() => {
     const onHashChange = () => {
@@ -212,8 +223,19 @@ export function App() {
         Skip to main content
       </a>
 
-      {/* Sticky Editorial Masthead */}
-      <header className="no-print sticky top-0 z-40 border-b-2 border-[#161616] bg-[#FFF8E7]/95 backdrop-blur-sm">
+      {/* Scroll-Driven Progress Hairline */}
+      <div
+        aria-hidden="true"
+        className="no-print fixed top-0 left-0 right-0 z-50 h-1 bg-transparent pointer-events-none"
+      >
+        <div
+          className="h-full bg-[#1947FF] origin-left transition-transform duration-75"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
+
+      {/* Modern Sticky Editorial Header */}
+      <header className="no-print sticky top-0 z-40 border-b border-[#161616]/15 bg-[#FFF8E7]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-3 sm:px-8">
           <a
             href="#home"
@@ -229,8 +251,11 @@ export function App() {
             </span>
           </a>
 
-          {/* Desktop Navigation */}
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1.5">
+          {/* Pill Navigation Bar */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-1 rounded-full border border-[#161616]/15 bg-[#FFFFFF]/80 p-1 shadow-sm"
+          >
             {navItems.map((item) => {
               const active = route === item.id;
               return (
@@ -239,10 +264,10 @@ export function App() {
                   type="button"
                   onClick={() => navigate(item.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm font-bold border-2 transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-bold transition-all ${
                     active
-                      ? 'border-[#161616] bg-[#FFD600]'
-                      : 'border-transparent hover:border-[#161616] hover:bg-[#FFFFFF]'
+                      ? 'bg-[#FFD600] text-[#161616] shadow-[0_2px_0_#161616] border border-[#161616]'
+                      : 'text-[#161616] hover:bg-[#FFF8E7]'
                   }`}
                 >
                   {item.icon}
@@ -256,32 +281,30 @@ export function App() {
             <button
               type="button"
               onClick={() => navigate('lost')}
-              className="rc-btn rc-btn-primary min-h-[38px] px-3.5 py-1.5 text-xs"
+              className="rc-btn rc-btn-primary min-h-[38px] px-4 py-1.5 text-xs"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Report Item
             </button>
           </div>
 
-          {/* Mobile Menu Toggle */}
           <button
             type="button"
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="lg:hidden border-2 border-[#161616] bg-[#FFD600] p-2"
+            className="lg:hidden rounded-full border-2 border-[#161616] bg-[#FFD600] p-2"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
 
-        {/* Mobile Drawer */}
         {mobileMenuOpen && (
           <nav
             id="mobile-nav-drawer"
             aria-label="Mobile navigation"
-            className="border-t-2 border-[#161616] bg-[#FFFFFF] px-4 py-3 lg:hidden space-y-2"
+            className="border-t border-[#161616]/20 bg-[#FFFFFF] px-4 py-3 lg:hidden space-y-2"
           >
             <div className="grid grid-cols-2 gap-2">
               {navItems.map((item) => (
@@ -290,7 +313,7 @@ export function App() {
                   type="button"
                   onClick={() => navigate(item.id)}
                   aria-current={route === item.id ? 'page' : undefined}
-                  className={`flex items-center gap-2 border-2 border-[#161616] px-3 py-2 text-sm font-bold ${
+                  className={`flex items-center gap-2 rounded-xl border-2 border-[#161616] px-3 py-2 text-sm font-bold ${
                     route === item.id ? 'bg-[#FFD600]' : 'bg-[#FFF8E7]'
                   }`}
                 >
@@ -311,18 +334,21 @@ export function App() {
         )}
       </header>
 
-      {/* Main Content Area */}
       <main id="main-content" ref={mainRef} tabIndex={-1} className="flex-1 outline-none">
         {route === 'home' ? (
-          <LandingView onNavigate={navigate} onStartDemo={handleStartDemo} busy={busy} />
+          <LandingView
+            onNavigate={navigate}
+            onQuickReport={handleQuickReport}
+            onStartDemo={handleStartDemo}
+            busy={busy}
+          />
         ) : (
           <div className="mx-auto max-w-[1320px] px-4 py-6 sm:px-8 sm:py-8 space-y-6">
-            {/* Workspace Status & Live Demo Switcher Bar */}
             {state && (
-              <div className="no-print flex flex-wrap items-center justify-between gap-3 border-2 border-[#161616] bg-[#FFFFFF] px-4 py-2.5 text-xs shadow-[3px_3px_0_#161616]">
+              <div className="no-print rc-card flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className="border border-[#161616] px-2 py-0.5 font-bold rc-mono"
+                    className="rc-pill"
                     style={{ backgroundColor: state.demo ? '#FFD600' : '#C6FF38' }}
                   >
                     {state.demo ? 'SYNTHETIC DEMO SESSION' : 'WORKSPACE SESSION'}
@@ -330,7 +356,7 @@ export function App() {
                   <span className="font-bold">
                     {state.demo ? `Active Role: ${state.role.toUpperCase()}` : state.user.name}
                   </span>
-                  <span className="text-[#4C4940] rc-mono">
+                  <span className="text-[#524E44] rc-mono">
                     · AI: {state.integrations.geminiConfigured ? state.integrations.geminiModel : 'Local/Synthetic'}
                   </span>
                 </div>
@@ -340,7 +366,7 @@ export function App() {
                     type="button"
                     disabled={busy}
                     onClick={() => handleSwitchRole(state.role === 'owner' ? 'finder' : 'owner')}
-                    className="inline-flex items-center gap-1.5 border-2 border-[#161616] bg-[#FFD600] px-2.5 py-1 font-bold rc-mono hover:bg-[#C6FF38]"
+                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#161616] bg-[#FFD600] px-3 py-1 font-bold rc-mono hover:bg-[#C6FF38] transition-colors"
                   >
                     <ArrowRightLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     Switch to {state.role === 'owner' ? 'Finder' : 'Owner'}
@@ -350,7 +376,7 @@ export function App() {
                     type="button"
                     disabled={busy}
                     onClick={handleStartDemo}
-                    className="inline-flex items-center gap-1.5 border border-[#161616] bg-[#FFD600] px-2.5 py-1 font-bold rc-mono"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#161616] bg-[#FFD600] px-3 py-1 font-bold rc-mono"
                   >
                     <Play className="h-3 w-3 fill-current" aria-hidden="true" />
                     Launch 90s Demo
@@ -359,12 +385,11 @@ export function App() {
               </div>
             )}
 
-            {/* Live Accessible Announcement Region */}
             {notice && (
               <div
                 role={notice.kind === 'error' ? 'alert' : 'status'}
                 aria-live="polite"
-                className={`no-print flex items-center justify-between gap-4 border-2 border-[#161616] px-4 py-3 text-sm font-bold ${
+                className={`no-print flex items-center justify-between gap-4 rounded-2xl border-2 border-[#161616] px-4 py-3 text-sm font-bold shadow-sm ${
                   notice.kind === 'error' ? 'bg-[#FF5722] text-[#161616]' : 'bg-[#C6FF38] text-[#161616]'
                 }`}
               >
@@ -373,7 +398,7 @@ export function App() {
                   type="button"
                   onClick={() => setNotice(null)}
                   aria-label="Dismiss notification banner"
-                  className="border border-[#161616] bg-[#FFFFFF] px-2 py-0.5 text-xs text-[#161616]"
+                  className="rounded-full border border-[#161616] bg-[#FFFFFF] px-2.5 py-0.5 text-xs text-[#161616]"
                 >
                   Dismiss
                 </button>
@@ -381,13 +406,13 @@ export function App() {
             )}
 
             {route === 'demo' && (
-              <section className="rc-card grid grid-cols-1 overflow-hidden lg:grid-cols-12">
+              <section className="rc-card-crisp grid grid-cols-1 overflow-hidden lg:grid-cols-12">
                 <div className="p-6 sm:p-8 lg:col-span-7 space-y-4">
-                  <span className="inline-block border border-[#161616] bg-[#FFD600] px-2.5 py-0.5 text-xs font-bold rc-mono">
+                  <span className="rc-pill bg-[#FFD600] text-[#161616]">
                     ISOLATED CAMPUS SCENARIO · ~90 SECONDS
                   </span>
                   <h1 className="text-3xl font-bold sm:text-5xl">Experience the AI Detective</h1>
-                  <p className="text-base text-[#4C4940]">
+                  <p className="text-base text-[#524E44]">
                     Launch a private synthetic scenario with a lost commuter backpack, a matching
                     found backpack, and a similar-looking decoy hiking pack. Inspect Item DNA,
                     Recovery Radar, verify ownership as the owner, switch to the finder to approve,
@@ -406,7 +431,7 @@ export function App() {
                 <div className="border-t-2 border-[#161616] bg-[#FFD600] p-6 sm:p-8 lg:col-span-5 lg:border-t-0 lg:border-l-2">
                   <div className="text-xs font-bold rc-mono">60–90 SECOND WALKTHROUGH</div>
                   <ol className="mt-4 space-y-2.5 text-sm font-bold">
-                    <li>01. Inspect 90+ match vs decoy on Detective Wall</li>
+                    <li>01. Inspect 95/100 match vs decoy on Detective Wall</li>
                     <li>02. Open Item DNA &amp; Recovery Radar</li>
                     <li>03. Answer protected ownership questions</li>
                     <li>04. Switch role to Finder &amp; approve claim</li>
@@ -436,15 +461,18 @@ export function App() {
             {state && (route === 'lost' || route === 'found') && (
               <ReportFormView
                 mode={route}
+                initialQuery={quickSeed}
                 busy={busy}
-                onSubmitReport={(payload) =>
-                  handleMutate(
+                onSubmitReport={async (payload) => {
+                  const ok = await handleMutate(
                     'reports',
                     payload,
                     'Report filed! Autonomous agents completed evidence extraction and candidate matching.',
                     'detective'
-                  )
-                }
+                  );
+                  if (ok) setQuickSeed('');
+                  return ok;
+                }}
               />
             )}
 
@@ -461,8 +489,8 @@ export function App() {
 
             {state && route === 'detective' && (
               <div className="space-y-4">
-                <div className="border-b-2 border-[#161616] pb-4">
-                  <span className="text-xs font-bold rc-mono text-[#4C4940]">
+                <div className="border-b border-[#161616]/20 pb-4">
+                  <span className="text-xs font-bold rc-mono text-[#524E44]">
                     AI DETECTIVE CENTER // EVIDENCE WALL, ITEM DNA &amp; RECOVERY RADAR
                   </span>
                   <h1 className="mt-1 text-3xl font-bold sm:text-5xl">The Live Detective Wall</h1>
@@ -533,10 +561,12 @@ export function App() {
         )}
       </main>
 
-      <footer className="no-print border-t-2 border-[#161616] bg-[#161616] py-6 text-[#FFF8E7]">
+      <footer className="no-print border-t-2 border-[#161616] bg-[#161616] py-7 text-[#FFF8E7]">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-4 text-xs sm:px-8">
           <div className="flex items-center gap-2 font-bold">
-            <span className="bg-[#FFD600] px-2 py-0.5 text-[#161616] rc-mono">RECLAIM AI</span>
+            <span className="rounded-full bg-[#FFD600] px-2.5 py-0.5 text-[#161616] rc-mono">
+              RECLAIM AI
+            </span>
             <span>DIGITAL LOST &amp; FOUND DETECTIVE AGENCY</span>
           </div>
           <span className="rc-mono text-[#FFF8E7]/80">

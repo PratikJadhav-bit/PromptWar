@@ -11,7 +11,6 @@ interface ReunitedBannerProps {
 }
 
 export function ReunitedBanner({ claim, lost, found, recovery }: ReunitedBannerProps) {
-  // Never show successful recovery experience before backend confirmation
   if (claim.status !== 'recovered' || !claim.recoveredAt) {
     return null;
   }
@@ -28,12 +27,11 @@ export function ReunitedBanner({ claim, lost, found, recovery }: ReunitedBannerP
   return (
     <section
       aria-label="Reunited case closed summary"
-      className="print-only-card relative overflow-hidden border-2 border-[#161616] bg-[#C6FF38] p-5 shadow-[6px_6px_0_#161616]"
+      className="print-only-card relative overflow-hidden rounded-2xl border-2 border-[#161616] bg-[#C6FF38] p-6 shadow-[6px_6px_0_#161616]"
     >
-      {/* Celebratory Yellow/Lime Geometric Accent Strip */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 border-2 border-[#161616] bg-[#FFD600] px-2.5 py-1 text-xs font-bold rc-mono">
+          <div className="rc-pill bg-[#FFD600] text-[#161616]">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             REUNITED // BACKEND CONFIRMED
           </div>
@@ -47,39 +45,36 @@ export function ReunitedBanner({ claim, lost, found, recovery }: ReunitedBannerP
           </p>
         </div>
 
-        {/* Animated Case-Closed Stamp */}
         <div
           aria-hidden="true"
-          className="rc-stamp border-4 border-[#161616] bg-[#FFD600] px-4 py-2 text-center shadow-[3px_3px_0_#161616]"
+          className="rc-stamp rounded-xl border-4 border-[#161616] bg-[#FFD600] px-4 py-2 text-center shadow-[3px_3px_0_#161616]"
         >
           <div className="text-xs font-bold rc-mono">RECLAIM AI</div>
           <div className="text-lg font-extrabold tracking-wider">CASE CLOSED</div>
         </div>
       </div>
 
-      {/* Recovery Timeline & Summary */}
       <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-4">
-        <div className="border-2 border-[#161616] bg-[#FFF8E7] p-3">
-          <dt className="text-[11px] font-bold rc-mono text-[#4C4940]">CASE NUMBER</dt>
+        <div className="rounded-xl border-2 border-[#161616] bg-[#FFF8E7] p-3">
+          <dt className="text-[11px] font-bold rc-mono text-[#524E44]">CASE NUMBER</dt>
           <dd className="mt-0.5 text-sm font-bold rc-mono">{caseNumber}</dd>
         </div>
-        <div className="border-2 border-[#161616] bg-[#FFF8E7] p-3">
-          <dt className="text-[11px] font-bold rc-mono text-[#4C4940]">HANDOVER POINT</dt>
+        <div className="rounded-xl border-2 border-[#161616] bg-[#FFF8E7] p-3">
+          <dt className="text-[11px] font-bold rc-mono text-[#524E44]">HANDOVER POINT</dt>
           <dd className="mt-0.5 text-sm font-bold">{handoverPlace}</dd>
         </div>
-        <div className="border-2 border-[#161616] bg-[#FFF8E7] p-3">
-          <dt className="text-[11px] font-bold rc-mono text-[#4C4940]">CONFIRMED AT</dt>
+        <div className="rounded-xl border-2 border-[#161616] bg-[#FFF8E7] p-3">
+          <dt className="text-[11px] font-bold rc-mono text-[#524E44]">CONFIRMED AT</dt>
           <dd className="mt-0.5 text-sm font-bold">{formatShortDate(claim.recoveredAt)}</dd>
         </div>
-        <div className="border-2 border-[#161616] bg-[#FFF8E7] p-3">
-          <dt className="text-[11px] font-bold rc-mono text-[#4C4940]">RESOLUTION TIME</dt>
+        <div className="rounded-xl border-2 border-[#161616] bg-[#FFF8E7] p-3">
+          <dt className="text-[11px] font-bold rc-mono text-[#524E44]">RESOLUTION TIME</dt>
           <dd className="mt-0.5 text-sm font-bold">
             {elapsedMinutes !== null ? `${elapsedMinutes} min` : 'Recorded'}
           </dd>
         </div>
       </dl>
 
-      {/* Printable & Downloadable Sanitized Receipt Controls */}
       <div className="no-print mt-4 flex flex-wrap gap-3">
         <button
           type="button"

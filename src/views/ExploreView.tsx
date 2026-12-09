@@ -30,7 +30,13 @@ export function ExploreView({ state, onInspectMatch, onNavigate }: ExploreViewPr
     const loc = locationFilter.trim().toLowerCase();
 
     const list = state.reports.filter((r) => {
-      if (q && ![r.name, r.brand, r.description, r.color, r.caseNumber].join(' ').toLowerCase().includes(q)) {
+      if (
+        q &&
+        ![r.name, r.brand, r.description, r.color, r.caseNumber]
+          .join(' ')
+          .toLowerCase()
+          .includes(q)
+      ) {
         return false;
       }
       if (typeFilter && r.type !== typeFilter) return false;
@@ -60,26 +66,28 @@ export function ExploreView({ state, onInspectMatch, onNavigate }: ExploreViewPr
 
   return (
     <div className="space-y-6">
-      <div className="border-b-2 border-[#161616] pb-4">
-        <span className="text-xs font-bold rc-mono text-[#4C4940]">
+      <div className="border-b border-[#161616]/20 pb-4">
+        <span className="text-xs font-bold rc-mono text-[#524E44]">
           PUBLIC CASE INDEX // PRIVACY-PRESERVING LISTINGS
         </span>
         <h1 className="mt-1 text-3xl font-bold sm:text-5xl">Explore Case Files</h1>
-        <p className="mt-1.5 max-w-[64ch] text-sm text-[#4C4940]">
+        <p className="mt-1.5 max-w-[64ch] text-sm text-[#524E44]">
           Only public appearance details and approximate ~500m area labels are displayed here.
           Protected identifying evidence stays locked behind ownership verification.
         </p>
       </div>
 
-      {/* Filter & Sort Controls */}
       <section
         aria-label="Filter lost and found cases"
-        className="rc-card bg-[#FFF8E7] p-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6"
+        className="rc-card bg-[#FFFFFF] p-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6"
       >
         <label className="block space-y-1 text-xs font-bold rc-mono lg:col-span-2">
           <span>KEYWORD SEARCH</span>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#4C4940]" aria-hidden="true" />
+            <Search
+              className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#524E44]"
+              aria-hidden="true"
+            />
             <input
               type="search"
               value={query}
@@ -194,7 +202,7 @@ export function ExploreView({ state, onInspectMatch, onNavigate }: ExploreViewPr
       {pageItems.length === 0 ? (
         <div className="rc-card p-6">
           <h2 className="text-xl font-bold">No matching case files</h2>
-          <p className="mt-1 text-sm text-[#4C4940]">
+          <p className="mt-1 text-sm text-[#524E44]">
             Adjust your search filters or file a new lost/found report.
           </p>
           <div className="mt-4 flex gap-3">
@@ -208,11 +216,14 @@ export function ExploreView({ state, onInspectMatch, onNavigate }: ExploreViewPr
           {pageItems.map((report) => {
             const match = findBestMatch(report);
             return (
-              <article key={report.id} className="rc-card flex flex-col justify-between overflow-hidden">
+              <article
+                key={report.id}
+                className="rc-card rc-card-interactive flex flex-col justify-between overflow-hidden"
+              >
                 <div>
-                  <div className="flex items-center justify-between border-b-2 border-[#161616] bg-[#FFF8E7] px-4 py-2 text-xs font-bold rc-mono">
+                  <div className="flex items-center justify-between border-b border-[#161616]/15 bg-[#FFF8E7] px-4 py-2.5 text-xs font-bold rc-mono">
                     <span
-                      className="border border-[#161616] px-1.5 py-0.5"
+                      className="rc-pill"
                       style={{
                         backgroundColor: report.type === 'lost' ? '#FF5722' : '#C6FF38',
                         color: '#161616',
@@ -228,33 +239,33 @@ export function ExploreView({ state, onInspectMatch, onNavigate }: ExploreViewPr
                       src={report.image}
                       alt={report.name}
                       loading="lazy"
-                      className="h-40 w-full border-b-2 border-[#161616] bg-[#FFF8E7] object-contain"
+                      className="h-40 w-full border-b border-[#161616]/15 bg-[#FFF8E7] object-contain"
                     />
                   ) : (
-                    <div className="flex h-36 items-center justify-center border-b-2 border-[#161616] bg-[#FFF8E7] text-xs rc-mono text-[#4C4940]">
+                    <div className="flex h-36 items-center justify-center border-b border-[#161616]/15 bg-[#FFF8E7] text-xs rc-mono text-[#524E44]">
                       NO PHOTOGRAPH ATTACHED
                     </div>
                   )}
 
                   <div className="p-4">
-                    <div className="text-xs font-bold rc-mono text-[#4C4940]">{report.category}</div>
+                    <div className="text-xs font-bold rc-mono text-[#524E44]">{report.category}</div>
                     <h2 className="mt-0.5 text-lg font-bold">{report.name}</h2>
-                    <p className="mt-1 text-sm text-[#4C4940]">{report.description}</p>
+                    <p className="mt-1 text-sm text-[#524E44]">{report.description}</p>
                     <dl className="mt-3 space-y-1 text-xs">
                       <div className="flex justify-between gap-2">
                         <dt className="font-bold">Approximate Zone:</dt>
-                        <dd className="text-right text-[#4C4940]">{report.approximateArea.label}</dd>
+                        <dd className="text-right text-[#524E44]">{report.approximateArea.label}</dd>
                       </div>
                       <div className="flex justify-between gap-2">
                         <dt className="font-bold">Observed:</dt>
-                        <dd className="text-right text-[#4C4940]">{formatShortDate(report.date)}</dd>
+                        <dd className="text-right text-[#524E44]">{formatShortDate(report.date)}</dd>
                       </div>
                     </dl>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t-2 border-[#161616] bg-[#FFF8E7] px-4 py-3">
-                  <span className="border border-[#161616] bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-bold rc-mono">
+                <div className="flex items-center justify-between gap-2 border-t border-[#161616]/15 bg-[#FFF8E7] px-4 py-3">
+                  <span className="rc-pill bg-[#FFFFFF] text-[#161616]">
                     {report.status.toUpperCase()}
                   </span>
                   {match ? (
@@ -266,7 +277,7 @@ export function ExploreView({ state, onInspectMatch, onNavigate }: ExploreViewPr
                       Inspect Lead ({match.score}%)
                     </button>
                   ) : (
-                    <span className="text-xs text-[#4C4940]">Public listing</span>
+                    <span className="text-xs text-[#524E44]">Public listing</span>
                   )}
                 </div>
               </article>
@@ -275,7 +286,6 @@ export function ExploreView({ state, onInspectMatch, onNavigate }: ExploreViewPr
         </div>
       )}
 
-      {/* Pagination */}
       {totalPages > 1 && (
         <nav aria-label="Pagination" className="flex items-center justify-center gap-3 pt-2">
           <button

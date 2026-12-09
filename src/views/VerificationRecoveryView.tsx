@@ -139,16 +139,16 @@ function ClaimCard({
   const latestAttempt = claim.attemptSummary[claim.attemptSummary.length - 1];
 
   return (
-    <article className="rc-card p-5 sm:p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#161616] pb-3">
+    <article className="rc-card p-5 sm:p-6 border-2 border-[#161616] space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#161616]/15 pb-3">
         <div>
-          <div className="text-xs font-bold rc-mono text-[#4C4940]">
+          <div className="text-xs font-bold rc-mono text-[#524E44]">
             CLAIM {claim.id.slice(-6).toUpperCase()} · {lost?.caseNumber} ↔ {found?.caseNumber}
           </div>
           <h2 className="mt-0.5 text-2xl font-bold">{lost?.name || 'Item Recovery Case'}</h2>
         </div>
         <span
-          className="border-2 border-[#161616] px-3 py-1 text-xs font-bold uppercase rc-mono"
+          className="rc-pill uppercase"
           style={{
             backgroundColor:
               claim.status === 'recovered'
